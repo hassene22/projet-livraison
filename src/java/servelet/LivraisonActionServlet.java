@@ -1,4 +1,4 @@
-package servlet;
+package servelet;
 
 import dao.LivraisonDAO;
 import model.Livraison;

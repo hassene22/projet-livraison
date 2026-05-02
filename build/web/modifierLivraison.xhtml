@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Modifier la Livraison</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+    <style>
+        body { background: #f0f4f8; font-family: 'Segoe UI', system-ui, sans-serif; }
+        .navbar { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+        .form-card { border: none; border-radius: 20px; box-shadow: 0 8px 40px rgba(0,0,0,.12); }
+        .form-card .card-header {
+            background: linear-gradient(135deg, #1a3a2e 0%, #1a5c3a 100%);
+            border-radius: 20px 20px 0 0 !important;
+            padding: 1.5rem 2rem;
+        }
+        .section-title {
+            font-size: .75rem; font-weight: 700; letter-spacing: .1em;
+            text-transform: uppercase; color: #94a3b8;
+            margin-bottom: 1rem; padding-bottom: .4rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .error-msg { color: #dc3545; font-size: .82rem; margin-top: .25rem; display: block; }
+        .statut-option { cursor: pointer; }
+        .statut-option input[type=radio] { display: none; }
+        .statut-option .statut-label {
+            display: block; padding: .75rem 1rem;
+            border: 2px solid #dee2e6; border-radius: 12px;
+            text-align: center; font-weight: 600; font-size: .9rem;
+            transition: all .2s; cursor: pointer;
+        }
+        .statut-option input[type=radio]:checked + .statut-label { border-width: 2px; box-shadow: 0 2px 12px rgba(0,0,0,.2); }
+        .statut-prepa  .statut-label { color: #dc3545; }
+        .statut-prepa  input:checked + .statut-label { background: #dc3545; color:#fff; border-color:#dc3545; }
+        .statut-route  .statut-label { color: #fd7e14; }
+        .statut-route  input:checked + .statut-label { background: #fd7e14; color:#fff; border-color:#fd7e14; }
+        .statut-livree .statut-label { color: #198754; }
+        .statut-livree input:checked + .statut-label { background: #198754; color:#fff; border-color:#198754; }
+        .id-badge { background:#e8f5e9; color:#198754; border-radius:8px;
+                    padding:.3rem .8rem; font-size:.9rem; font-weight:700; }
+    </style>
+</h:head>
+
+<h:body>
+
+<!-- ── view parameters (carry data from list page) ── -->
+<f:metadata>
+    <f:viewParam name="idLivraison" value="#{livraisonBean.idLivraison}"/>
+    <f:viewParam name="nomClient"   value="#{livraisonBean.nomClient}"/>
+    <f:viewParam name="emailClient" value="#{livraisonBean.emailClient}"/>
+    <f:viewParam name="produit"     value="#{livraisonBean.produit}"/>
+    <f:viewParam name="quantite"    value="#{livraisonBean.quantite}"/>
+    <f:viewParam name="statut"      value="#{livraisonBean.statut}"/>
+    <f:viewParam name="datePrevue"  value="#{livraisonBean.datePrevue}">
+        <f:convertDateTime pattern="dd/MM/yyyy"/>
+    </f:viewParam>
+</f:metadata>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark px-4 py-3">
+    <span class="navbar-brand fw-bold fs-5">
+        <i class="bi bi-truck me-2"></i>Gestion des Livraisons
+    </span>
+    <a href="#{request.contextPath}/livraisons" class="btn btn-outline-light btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Retour à la liste
+    </a>
+</nav>
+
+<!-- CONTENU -->
+<div class="container py-5" style="max-width: 700px;">
+
+    <h2 class="fw-bold mb-1">
+        Modifier la livraison
+        <span class="id-badge ms-2">##{livraisonBean.idLivraison}</span>
+    </h2>
+    <p class="text-muted mb-4">Modifiez les informations ci-dessous puis enregistrez.</p>
+
+    <h:messages globalOnly="true" styleClass="alert alert-info" layout="list"/>
+
+    <div class="card form-card">
+        <div class="card-header">
+            <h5 class="text-white mb-0 fw-semibold">
+                <i class="bi bi-pencil-fill me-2"></i>Formulaire de modification
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+            <h:form id="form">
+
+                <!-- champ caché ID -->
+                <h:inputHidden id="idLivraison" value="#{livraisonBean.idLivraison}"/>
+
+                <!-- ══ SECTION CLIENT ══ -->
+                <p class="section-title"><i class="bi bi-person me-1"></i>Informations client</p>
+
+                <!-- Nom Client -->
+                <div class="mb-3">
+                    <label for="nomClient" class="form-label fw-semibold">
+                        <i class="bi bi-person-fill me-1 text-success"></i>Nom du client
+                        <span class="text-danger">*</span>
+                    </label>
+                    <h:inputText id="nomClient" value="#{livraisonBean.nomClient}"
+                                 styleClass="form-control form-control-lg"
+                                 placeholder="Ex : Ahmed Ben Ali"
+                                 required="true"
+                                 requiredMessage="Le nom du client est obligatoire."/>
+                    <h:message for="nomClient" styleClass="error-msg"/>
+                </div>
+
+                <!-- Email Client -->
+                <div class="mb-4">
+                    <label for="emailClient" class="form-label fw-semibold">
+                        <i class="bi bi-envelope me-1 text-success"></i>Email du client
+                        <span class="text-danger">*</span>
+                    </label>
+                    <h:inputText id="emailClient" value="#{livraisonBean.emailClient}"
+                                 styleClass="form-control form-control-lg"
+                                 placeholder="exemple@email.com"
+                                 required="true"
+                                 requiredMessage="L'email est obligatoire.">
+                        <f:validateRegex pattern="^[\w._%+\-]+@[\w.\-]+\.[a-zA-Z]{2,}$"/>
+                    </h:inputText>
+                    <h:message for="emailClient" styleClass="error-msg"/>
+                    <small class="text-muted">Si cet email existe déjà, la commande sera liée au client existant.</small>
+                </div>
+
+                <!-- ══ SECTION COMMANDE ══ -->
+                <p class="section-title"><i class="bi bi-box me-1"></i>Informations commande</p>
+
+                <!-- Produit -->
+                <div class="mb-3">
+                    <label for="produit" class="form-label fw-semibold">
+                        <i class="bi bi-box-fill me-1 text-success"></i>Produit
+                        <span class="text-danger">*</span>
+                    </label>
+                    <h:inputText id="produit" value="#{livraisonBean.produit}"
+                                 styleClass="form-control form-control-lg"
+                                 placeholder="Ex : Ordinateur portable Dell"
+                                 required="true"
+                                 requiredMessage="Le produit est obligatoire."/>
+                    <h:message for="produit" styleClass="error-msg"/>
+                </div>
+
+                <!-- Quantité -->
+                <div class="mb-4">
+                    <label for="quantite" class="form-label fw-semibold">
+                        <i class="bi bi-123 me-1 text-success"></i>Quantité
+                        <span class="text-danger">*</span>
+                    </label>
+                    <h:inputText id="quantite" value="#{livraisonBean.quantite}"
+                                 styleClass="form-control form-control-lg"
+                                 placeholder="Ex : 2"
+                                 required="true"
+                                 requiredMessage="La quantité est obligatoire.">
+                        <f:validateLongRange minimum="1" maximum="9999"/>
+                    </h:inputText>
+                    <h:message for="quantite" styleClass="error-msg"/>
+                </div>
+
+                <!-- ══ SECTION LIVRAISON ══ -->
+                <p class="section-title"><i class="bi bi-truck me-1"></i>Informations livraison</p>
+
+                <!-- Statut (radio + hidden field) -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold d-block">
+                        <i class="bi bi-flag me-1 text-success"></i>Statut
+                        <span class="text-danger">*</span>
+                    </label>
+                    <div class="row g-2">
+                        <div class="col-4">
+                            <label class="statut-option statut-prepa w-100">
+                                <input type="radio" name="statutRadio" value="EN_PREPARATION"
+                                       onchange="syncStatut(this.value)" />
+                                <span class="statut-label">🔴<br/>En préparation</span>
+                            </label>
+                        </div>
+                        <div class="col-4">
+                            <label class="statut-option statut-route w-100">
+                                <input type="radio" name="statutRadio" value="EN_ROUTE"
+                                       onchange="syncStatut(this.value)" />
+                                <span class="statut-label">🟠<br/>En route</span>
+                            </label>
+                        </div>
+                        <div class="col-4">
+                            <label class="statut-option statut-livree w-100">
+                                <input type="radio" name="statutRadio" value="LIVREE"
+                                       onchange="syncStatut(this.value)" />
+                                <span class="statut-label">🟢<br/>Livrée</span>
+                            </label>
+                        </div>
+                    </div>
+                    <h:inputHidden id="statut" value="#{livraisonBean.statut}"
+                                   required="true"
+                                   requiredMessage="Le statut est obligatoire."/>
+                    <h:message for="statut" styleClass="error-msg d-block mt-1"/>
+                </div>
+
+                <!-- Date prévue -->
+                <div class="mb-4">
+                    <label for="datePrevue" class="form-label fw-semibold">
+                        <i class="bi bi-calendar-event me-1 text-success"></i>Date prévue
+                        <span class="text-danger">*</span>
+                    </label>
+                    <h:inputText id="datePrevue" value="#{livraisonBean.datePrevue}"
+                                 styleClass="form-control form-control-lg"
+                                 required="true"
+                                 requiredMessage="La date prévue est obligatoire.">
+                        <f:convertDateTime pattern="dd/MM/yyyy" message="Format invalide. Utilisez : jj/mm/aaaa"/>
+                    </h:inputText>
+                    <h:message for="datePrevue" styleClass="error-msg"/>
+                    <small class="text-muted">Format : jj/mm/aaaa (ex : 25/06/2025)</small>
+                </div>
+
+                <!-- Boutons -->
+                <div class="d-flex gap-3 mt-4">
+                    <h:commandButton value="💾  Enregistrer les modifications"
+                                     action="#{livraisonBean.modifierLivraison}"
+                                     styleClass="btn btn-success btn-lg fw-bold py-3 flex-grow-1"/>
+                    <a href="#{request.contextPath}/livraisons"
+                       class="btn btn-outline-secondary btn-lg py-3 px-4">
+                        Annuler
+                    </a>
+                </div>
+
+                <h:messages globalOnly="false" showSummary="true" showDetail="false"
+                            styleClass="alert alert-danger mt-3" layout="list"/>
+
+            </h:form>
+        </div>
+    </div>
+
+    <p class="text-center text-muted small mt-4">
+        <span class="text-danger">*</span> Champs obligatoires
+    </p>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// <![CDATA[
+    function syncStatut(val) {
+        document.getElementById('form:statut').value = val;
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+        var hiddenStatut = document.getElementById('form:statut');
+        if (hiddenStatut && hiddenStatut.value) {
+            var radio = document.querySelector(
+                'input[name="statutRadio"][value="' + hiddenStatut.value + '"]'
+            );
+            if (radio) radio.checked = true;
+        }
+    });
+// ]]>
+</script>
+</h:body>
+</html>
