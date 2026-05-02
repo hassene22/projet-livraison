@@ -4,6 +4,7 @@
     List<Livraison> livraisons = (List<Livraison>) request.getAttribute("livraisons");
     String filtreStatut        = (String)          request.getAttribute("filtreStatut");
     String erreur              = (String)          request.getAttribute("erreur");
+    String successMsg          = (String)          request.getAttribute("successMsg");
     Long   nbTotal             = (Long)            request.getAttribute("nbTotal");
     Long   nbPrepa             = (Long)            request.getAttribute("nbPrepa");
     Long   nbRoute             = (Long)            request.getAttribute("nbRoute");
@@ -41,6 +42,7 @@
         .filter-pill { border-radius:30px; padding:.4em 1.1em; font-size:.85rem; font-weight:600; }
         .filter-pill.active { box-shadow:0 2px 8px rgba(0,0,0,.25); }
         .empty-state { padding:3rem 0; color:#94a3b8; }
+        .btn-action { padding:.3rem .6rem; font-size:.8rem; border-radius:8px; }
     </style>
 </head>
 <body>
@@ -62,7 +64,16 @@
     <p class="text-muted mb-4">Suivi en temps réel des livraisons de produits clients.</p>
 
     <% if (erreur != null && !erreur.isEmpty()) { %>
-        <div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i><%= erreur %></div>
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle me-2"></i><%= erreur %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    <% } %>
+    <% if (successMsg != null && !successMsg.isEmpty()) { %>
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle me-2"></i><%= successMsg %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
     <% } %>
 
     <!-- KPI Cards -->
@@ -119,12 +130,13 @@
                         <th>Qté</th>
                         <th><i class="bi bi-flag me-1"></i>Statut</th>
                         <th><i class="bi bi-calendar me-1"></i>Date prévue</th>
+                        <th class="text-center"><i class="bi bi-gear me-1"></i>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                 <% if (livraisons == null || livraisons.isEmpty()) { %>
                     <tr>
-                        <td colspan="7" class="text-center empty-state">
+                        <td colspan="8" class="text-center empty-state">
                             <i class="bi bi-inbox fs-1 d-block mb-2"></i>
                             Aucune livraison trouvée.
                         </td>
@@ -152,6 +164,27 @@
                         <td><%= l.getQuantite() %></td>
                         <td><span class="badge-statut <%= badgeClass %>"><%= badgeLabel %></span></td>
                         <td><%= dateStr %></td>
+                        <td class="text-center">
+                            <div class="d-flex gap-2 justify-content-center">
+                                <!-- Edit button → modifierLivraison.xhtml pre-filled via servlet -->
+                                <a href="<%= ctx %>/livraisons/modifier?id=<%= l.getIdLivraison() %>"
+                                   class="btn btn-outline-primary btn-action"
+                                   title="Modifier">
+                                    <i class="bi bi-pencil-fill"></i>
+                                </a>
+                                <!-- Delete button → confirmation modal -->
+                                <button type="button"
+                                        class="btn btn-outline-danger btn-action"
+                                        title="Supprimer"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteModal"
+                                        data-id="<%= l.getIdLivraison() %>"
+                                        data-client="<%= l.getNomClient() %>"
+                                        data-produit="<%= l.getProduit() %>">
+                                    <i class="bi bi-trash-fill"></i>
+                                </button>
+                            </div>
+                        </td>
                     </tr>
                 <% } } %>
                 </tbody>
@@ -165,6 +198,52 @@
     </p>
 </div>
 
+<!-- ══ DELETE CONFIRMATION MODAL ══════════════════════════════════════ -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-danger" id="deleteModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmer la suppression
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-2">
+                <p class="mb-1">Voulez-vous vraiment supprimer cette livraison ?</p>
+                <p class="text-muted small">
+                    Client : <strong id="modalClient"></strong><br/>
+                    Produit : <strong id="modalProduit"></strong>
+                </p>
+                <p class="text-danger small"><i class="bi bi-info-circle me-1"></i>Cette action est irréversible.</p>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                <form id="deleteForm" method="post" action="" class="d-inline">
+                    <input type="hidden" name="action" value="supprimer"/>
+                    <button type="submit" class="btn btn-danger fw-bold">
+                        <i class="bi bi-trash me-1"></i>Supprimer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Populate the delete modal with the row's data
+    const deleteModal = document.getElementById('deleteModal');
+    deleteModal.addEventListener('show.bs.modal', function (event) {
+        const btn      = event.relatedTarget;
+        const id       = btn.getAttribute('data-id');
+        const client   = btn.getAttribute('data-client');
+        const produit  = btn.getAttribute('data-produit');
+
+        document.getElementById('modalClient').textContent  = client;
+        document.getElementById('modalProduit').textContent = produit;
+        document.getElementById('deleteForm').action =
+            '<%= ctx %>/livraisons/supprimer?id=' + id;
+    });
+</script>
 </body>
 </html>
